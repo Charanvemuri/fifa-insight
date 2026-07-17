@@ -34,3 +34,13 @@ def player_display_name(given_name: Any, family_name: Any) -> str:
     if given.lower() == "not applicable":
         given = ""
     return " ".join(part for part in [given, family] if part).strip() or "Unknown player"
+
+
+def format_text(value: Any, fallback: str = "Not available") -> str:
+    """Format text values while treating missing source values consistently."""
+    if value is None or (isinstance(value, float) and math.isnan(value)):
+        return fallback
+    text = str(value).strip()
+    if not text or text.lower() in {"nan", "none", "not applicable"}:
+        return fallback
+    return text

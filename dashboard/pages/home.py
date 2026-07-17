@@ -6,7 +6,13 @@ import streamlit as st
 
 from dashboard import data_access as data
 from dashboard.charts import bar_chart, line_chart
-from dashboard.components import dataframe_with_download, metric_definitions, metric_row, page_title
+from dashboard.components import (
+    dataframe_with_download,
+    metric_definitions,
+    metric_row,
+    page_title,
+    render_chart,
+)
 from dashboard.config import APP_TAGLINE, DATASET_ATTRIBUTION, DATASET_COVERAGE
 from dashboard.formatting import player_display_name
 
@@ -53,7 +59,7 @@ def render() -> None:
 
     col1, col2 = st.columns(2)
     with col1:
-        st.plotly_chart(
+        render_chart(
             line_chart(
                 goals,
                 "year",
@@ -61,10 +67,9 @@ def render() -> None:
                 "Goals by tournament year",
                 {"year": "Year", "total_goals": "Goals"},
             ),
-            use_container_width=True,
         )
     with col2:
-        st.plotly_chart(
+        render_chart(
             line_chart(
                 goals,
                 "year",
@@ -72,12 +77,11 @@ def render() -> None:
                 "Matches by tournament year",
                 {"year": "Year", "total_matches": "Matches"},
             ),
-            use_container_width=True,
         )
 
     col3, col4 = st.columns(2)
     with col3:
-        st.plotly_chart(
+        render_chart(
             bar_chart(
                 teams,
                 "team_name",
@@ -85,10 +89,9 @@ def render() -> None:
                 "Top 10 all-time teams by wins",
                 {"team_name": "Team", "wins": "Wins"},
             ),
-            use_container_width=True,
         )
     with col4:
-        st.plotly_chart(
+        render_chart(
             bar_chart(
                 scorers,
                 "player_name",
@@ -96,7 +99,6 @@ def render() -> None:
                 "Top 10 all-time goal scorers",
                 {"player_name": "Player", "goals": "Goals"},
             ),
-            use_container_width=True,
         )
 
     st.subheader("Top teams")

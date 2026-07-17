@@ -6,7 +6,13 @@ import streamlit as st
 
 from dashboard import data_access as data
 from dashboard.charts import bar_chart, line_chart, stacked_bar_chart
-from dashboard.components import dataframe_with_download, metric_definitions, metric_row, page_title
+from dashboard.components import (
+    dataframe_with_download,
+    metric_definitions,
+    metric_row,
+    page_title,
+    render_chart,
+)
 from dashboard.formatting import player_display_name
 
 
@@ -48,7 +54,7 @@ def render() -> None:
 
     col1, col2 = st.columns(2)
     with col1:
-        st.plotly_chart(
+        render_chart(
             stacked_bar_chart(
                 by_tournament,
                 "tournament_name",
@@ -56,10 +62,9 @@ def render() -> None:
                 "Cards by tournament",
                 {"tournament_name": "Tournament"},
             ),
-            use_container_width=True,
         )
     with col2:
-        st.plotly_chart(
+        render_chart(
             bar_chart(
                 teams,
                 "team_name",
@@ -67,12 +72,11 @@ def render() -> None:
                 "Top disciplined teams",
                 {"team_name": "Team", "booking_events": "Booking events"},
             ),
-            use_container_width=True,
         )
 
     col3, col4 = st.columns(2)
     with col3:
-        st.plotly_chart(
+        render_chart(
             bar_chart(
                 players,
                 "player_name",
@@ -80,10 +84,9 @@ def render() -> None:
                 "Top carded players",
                 {"player_name": "Player", "booking_events": "Booking events"},
             ),
-            use_container_width=True,
         )
     with col4:
-        st.plotly_chart(
+        render_chart(
             stacked_bar_chart(
                 by_tournament,
                 "tournament_name",
@@ -91,12 +94,11 @@ def render() -> None:
                 "Yellow versus red cards",
                 {"tournament_name": "Tournament"},
             ),
-            use_container_width=True,
         )
 
     col5, col6 = st.columns(2)
     with col5:
-        st.plotly_chart(
+        render_chart(
             line_chart(
                 by_decade,
                 "decade",
@@ -104,7 +106,6 @@ def render() -> None:
                 "Discipline trend by decade",
                 {"decade": "Decade", "booking_events": "Booking events"},
             ),
-            use_container_width=True,
         )
     with col6:
         st.info(

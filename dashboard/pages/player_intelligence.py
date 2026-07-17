@@ -6,7 +6,13 @@ import streamlit as st
 
 from dashboard import data_access as data
 from dashboard.charts import bar_chart, grouped_bar_chart
-from dashboard.components import dataframe_with_download, metric_definitions, metric_row, page_title
+from dashboard.components import (
+    dataframe_with_download,
+    metric_definitions,
+    metric_row,
+    page_title,
+    render_chart,
+)
 from dashboard.formatting import player_display_name
 
 SUPPORTED_PLAYER_METRICS = (
@@ -91,7 +97,7 @@ def render() -> None:
 
     col1, col2 = st.columns(2)
     with col1:
-        st.plotly_chart(
+        render_chart(
             bar_chart(
                 goals_by_tournament,
                 "tournament_name",
@@ -99,10 +105,9 @@ def render() -> None:
                 "Player goals by tournament",
                 {"tournament_name": "Tournament", "goals": "Goals"},
             ),
-            use_container_width=True,
         )
     with col2:
-        st.plotly_chart(
+        render_chart(
             bar_chart(
                 top_scorers,
                 "player_name",
@@ -110,12 +115,11 @@ def render() -> None:
                 "Top scorers",
                 {"player_name": "Player", "goals": "Goals"},
             ),
-            use_container_width=True,
         )
 
     col3, col4 = st.columns(2)
     with col3:
-        st.plotly_chart(
+        render_chart(
             grouped_bar_chart(
                 summary.assign(player_name=selected_player_name),
                 "player_name",
@@ -123,10 +127,9 @@ def render() -> None:
                 "Starts versus substitute appearances",
                 {"player_name": "Player"},
             ),
-            use_container_width=True,
         )
     with col4:
-        st.plotly_chart(
+        render_chart(
             bar_chart(
                 goal_minutes,
                 "regulation_period",
@@ -134,7 +137,6 @@ def render() -> None:
                 "Goals by event period",
                 {"regulation_period": "Event period", "goals": "Goals"},
             ),
-            use_container_width=True,
         )
 
     st.subheader("Top scorers table")

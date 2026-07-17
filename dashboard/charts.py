@@ -6,11 +6,39 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 
+CHART_HEIGHT = 390
+PLOT_TEMPLATE = "plotly_white"
+FONT_FAMILY = "Inter, Arial, sans-serif"
+CHART_CONFIG = {
+    "displayModeBar": False,
+    "responsive": True,
+}
+RESULT_COLORS = {
+    "Wins": "#2E7D32",
+    "Draws": "#6B7280",
+    "Losses": "#B45309",
+}
+
+
+def apply_chart_layout(fig: go.Figure, title: str, height: int = CHART_HEIGHT) -> go.Figure:
+    """Apply consistent visual defaults to all dashboard charts."""
+    fig.update_layout(
+        template=PLOT_TEMPLATE,
+        title={"text": title, "font": {"size": 16}},
+        font={"family": FONT_FAMILY, "size": 12},
+        height=height,
+        margin={"l": 20, "r": 24, "t": 58, "b": 44},
+        legend_title_text="",
+        hoverlabel={"font_size": 12},
+    )
+    return fig
+
 
 def empty_figure(title: str) -> go.Figure:
     """Return an empty figure with a readable title."""
     fig = go.Figure()
-    fig.update_layout(title=title, xaxis_title="", yaxis_title="")
+    apply_chart_layout(fig, title)
+    fig.update_layout(xaxis_title="", yaxis_title="")
     fig.add_annotation(text="No data available", showarrow=False, x=0.5, y=0.5)
     return fig
 
@@ -27,11 +55,10 @@ def bar_chart(
     if df.empty or x not in df.columns or y not in df.columns:
         return empty_figure(title)
     plot_df = df.sort_values(y, ascending=False)
-    fig = px.bar(
-        plot_df, x=x, y=y, color=color, title=title, labels=labels, hover_data=plot_df.columns
-    )
+    fig = px.bar(plot_df, x=x, y=y, color=color, labels=labels, hover_data=plot_df.columns)
     fig.update_layout(showlegend=color is not None, xaxis_tickangle=-35)
-    return fig
+    fig.update_traces(hovertemplate="%{x}<br>%{y}<extra></extra>")
+    return apply_chart_layout(fig, title)
 
 
 def line_chart(
@@ -46,7 +73,9 @@ def line_chart(
     if df.empty or x not in df.columns or y not in df.columns:
         return empty_figure(title)
     plot_df = df.sort_values(x)
-    return px.line(plot_df, x=x, y=y, color=color, markers=True, title=title, labels=labels)
+    fig = px.line(plot_df, x=x, y=y, color=color, markers=True, labels=labels)
+    fig.update_traces(hovertemplate="%{x}<br>%{y}<extra></extra>")
+    return apply_chart_layout(fig, title)
 
 
 def grouped_bar_chart(
@@ -66,11 +95,10 @@ def grouped_bar_chart(
         y="value",
         color="metric",
         barmode="group",
-        title=title,
         labels=labels | {"value": "Value", "metric": "Metric"},
     )
     fig.update_layout(xaxis_tickangle=-35)
-    return fig
+    return apply_chart_layout(fig, title)
 
 
 def scatter_chart(
@@ -84,7 +112,8 @@ def scatter_chart(
     """Build a scatter chart with safe empty handling."""
     if df.empty or x not in df.columns or y not in df.columns:
         return empty_figure(title)
-    return px.scatter(df, x=x, y=y, hover_name=hover_name, title=title, labels=labels)
+    fig = px.scatter(df, x=x, y=y, hover_name=hover_name, labels=labels)
+    return apply_chart_layout(fig, title)
 
 
 def histogram_chart(
@@ -98,7 +127,8 @@ def histogram_chart(
     if df.empty or x not in df.columns or y not in df.columns:
         return empty_figure(title)
     plot_df = df.sort_values(x)
-    return px.bar(plot_df, x=x, y=y, title=title, labels=labels)
+    fig = px.bar(plot_df, x=x, y=y, labels=labels)
+    return apply_chart_layout(fig, title)
 
 
 def stacked_bar_chart(
@@ -117,8 +147,74 @@ def stacked_bar_chart(
         x=x,
         y="value",
         color="metric",
-        title=title,
         labels=labels | {"value": "Value", "metric": "Metric"},
     )
     fig.update_layout(barmode="stack", xaxis_tickangle=-35)
-    return fig
+    return apply_chart_layout(fig, title)
+
+
+def horizontal_bar_chart(
+    df: pd.DataFrame,
+    x: str,
+    y: str,
+    title: str,
+    labels: dict[str, str],
+    hover_data: list[str] | None = None,
+    text: str | None = None,
+) -> go.Figure:
+    """Build a horizontal bar chart for long labels."""
+    if df.empty or x not in df.columns or y not in df.columns:
+        return empty_figure(title)
+    plot_df = df.sort_values(x, ascending=True)
+    custom_data = hover_data if hover_data else None
+    fig = px.bar(
+        plot_df,
+        x=x,
+        y=y,
+        orientation="h",
+        labels=labels,
+        hover_data=hover_data,
+        custom_data=custom_data,
+        text=text,
+    )
+    if hover_data and "team_name" in hover_data:
+        hovertemplate = (
+            f"%{{y}}<br>Team: %{{customdata[0]}}<br>{labels.get(x, x)}: %{{x}}<extra></extra>"
+        )
+    else:
+        hovertemplate = f"%{{y}}<br>{labels.get(x, x)}: %{{x}}<extra></extra>"
+    fig.update_traces(
+        textposition="outside",
+        cliponaxis=False,
+        hovertemplate=hovertemplate,
+    )
+    fig.update_layout(yaxis_title="", xaxis_title=labels.get(x, x), showlegend=False)
+    return apply_chart_layout(fig, title)
+
+
+def horizontal_stacked_bar_chart(
+    df: pd.DataFrame,
+    y: str,
+    x_columns: list[str],
+    title: str,
+    labels: dict[str, str],
+    colors: dict[str, str] | None = None,
+) -> go.Figure:
+    """Build a horizontal stacked bar chart from several numeric columns."""
+    if df.empty or y not in df.columns or not all(col in df.columns for col in x_columns):
+        return empty_figure(title)
+    label_map = {"wins": "Wins", "draws": "Draws", "losses": "Losses"}
+    plot_df = df[[y, *x_columns]].melt(id_vars=y, var_name="result", value_name="matches")
+    plot_df["result"] = plot_df["result"].map(label_map).fillna(plot_df["result"])
+    fig = px.bar(
+        plot_df,
+        x="matches",
+        y=y,
+        color="result",
+        orientation="h",
+        labels=labels | {"matches": "Matches", "result": "Result"},
+        color_discrete_map=colors or RESULT_COLORS,
+    )
+    fig.update_layout(barmode="stack", yaxis_title="", xaxis_title="Matches")
+    fig.update_traces(hovertemplate="%{y}<br>%{fullData.name}: %{x}<extra></extra>")
+    return apply_chart_layout(fig, title)

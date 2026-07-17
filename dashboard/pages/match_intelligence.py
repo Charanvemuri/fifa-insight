@@ -6,7 +6,13 @@ import streamlit as st
 
 from dashboard import data_access as data
 from dashboard.charts import bar_chart, grouped_bar_chart, line_chart
-from dashboard.components import dataframe_with_download, metric_definitions, metric_row, page_title
+from dashboard.components import (
+    dataframe_with_download,
+    metric_definitions,
+    metric_row,
+    page_title,
+    render_chart,
+)
 
 
 def _selected_id(frame, name_column: str, id_column: str, selected: str) -> str | None:
@@ -87,7 +93,7 @@ def render() -> None:
 
     col1, col2 = st.columns(2)
     with col1:
-        st.plotly_chart(
+        render_chart(
             bar_chart(
                 data.goals_by_stage(tournament_id)
                 if tournament_id
@@ -99,10 +105,9 @@ def render() -> None:
                 "Goals by stage",
                 {"stage_name": "Stage", "goals": "Goals"},
             ),
-            use_container_width=True,
         )
     with col2:
-        st.plotly_chart(
+        render_chart(
             bar_chart(
                 data.match_result_distribution(tournament_id),
                 "result_type",
@@ -110,12 +115,11 @@ def render() -> None:
                 "Match-result distribution",
                 {"result_type": "Result", "matches": "Matches"},
             ),
-            use_container_width=True,
         )
 
     col3, col4 = st.columns(2)
     with col3:
-        st.plotly_chart(
+        render_chart(
             bar_chart(
                 data.highest_scoring_matches(tournament_id),
                 "match_name",
@@ -123,10 +127,9 @@ def render() -> None:
                 "Highest-scoring matches",
                 {"match_name": "Match", "total_match_goals": "Goals"},
             ),
-            use_container_width=True,
         )
     with col4:
-        st.plotly_chart(
+        render_chart(
             line_chart(
                 data.goals_by_tournament(),
                 "year",
@@ -134,12 +137,11 @@ def render() -> None:
                 "Average goals by tournament",
                 {"year": "Year", "average_goals_per_match": "Average goals"},
             ),
-            use_container_width=True,
         )
 
     col5, col6 = st.columns(2)
     with col5:
-        st.plotly_chart(
+        render_chart(
             grouped_bar_chart(
                 data.home_away_scoring(tournament_id),
                 "tournament_name",
@@ -147,7 +149,6 @@ def render() -> None:
                 "Home versus away scoring",
                 {"tournament_name": "Tournament"},
             ),
-            use_container_width=True,
         )
     with col6:
         st.info(

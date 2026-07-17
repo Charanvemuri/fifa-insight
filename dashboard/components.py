@@ -3,28 +3,152 @@
 from __future__ import annotations
 
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
 
-from dashboard.formatting import format_float, format_int
+from dashboard.charts import CHART_CONFIG
+from dashboard.formatting import format_float, format_int, format_text
+
+
+def inject_global_styles() -> None:
+    """Inject small app-level CSS refinements."""
+    st.markdown(
+        """
+        <style>
+        .block-container {
+            padding-top: 2rem;
+            padding-bottom: 2rem;
+        }
+        .fi-page-header {
+            border-bottom: 1px solid #e5e7eb;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.9rem;
+        }
+        .fi-page-header h1 {
+            font-size: 2rem;
+            line-height: 1.2;
+            margin-bottom: 0.35rem;
+        }
+        .fi-page-header p {
+            color: #4b5563;
+            font-size: 0.98rem;
+            margin: 0;
+        }
+        .fi-context {
+            color: #1f2937;
+            font-size: 0.9rem;
+            margin-top: 0.45rem;
+        }
+        .fi-kpi-grid {
+            display: grid;
+            gap: 0.8rem;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            margin: 0.75rem 0 1.1rem;
+        }
+        .fi-kpi-card {
+            background: #ffffff;
+            border: 1px solid #dbe2ea;
+            border-radius: 8px;
+            min-height: 94px;
+            padding: 0.85rem 0.9rem;
+        }
+        .fi-kpi-label {
+            color: #526070;
+            font-size: 0.78rem;
+            font-weight: 650;
+            letter-spacing: 0.02em;
+            line-height: 1.2;
+            margin-bottom: 0.45rem;
+            text-transform: uppercase;
+        }
+        .fi-kpi-value {
+            color: #111827;
+            font-size: 1.55rem;
+            font-weight: 720;
+            line-height: 1.1;
+            overflow-wrap: anywhere;
+        }
+        .fi-section {
+            border-top: 1px solid #eef2f6;
+            margin-top: 1.4rem;
+            padding-top: 1.1rem;
+        }
+        .fi-insight {
+            background: #f8fafc;
+            border-left: 4px solid #2563eb;
+            color: #1f2937;
+            margin: 0.5rem 0 1rem;
+            padding: 0.75rem 0.9rem;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def page_header(title: str, description: str, context: str | None = None) -> None:
+    """Render a consistent page header with optional filter context."""
+    context_html = f'<div class="fi-context">{context}</div>' if context else ""
+    st.markdown(
+        f"""
+        <div class="fi-page-header">
+          <h1>{title}</h1>
+          <p>{description}</p>
+          {context_html}
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def page_title(title: str, subtitle: str) -> None:
     """Render a consistent page title."""
-    st.header(title)
-    st.caption(subtitle)
+    page_header(title, subtitle)
 
 
 def metric_row(metrics: list[tuple[str, object, str]]) -> None:
     """Render KPI cards in a single row."""
-    columns = st.columns(len(metrics))
-    for column, (label, value, kind) in zip(columns, metrics, strict=True):
+    cards = []
+    for label, value, kind in metrics:
         if kind == "text":
-            display = "N/A" if value is None else str(value)
+            display = format_text(value)
         elif kind == "float":
             display = format_float(value)
         else:
             display = format_int(value)
-        column.metric(label, display)
+        cards.append(
+            '<div class="fi-kpi-card">'
+            f'<div class="fi-kpi-label">{label}</div>'
+            f'<div class="fi-kpi-value">{display}</div>'
+            "</div>"
+        )
+    st.markdown(
+        f'<div class="fi-kpi-grid">{"".join(cards)}</div>',
+        unsafe_allow_html=True,
+    )
+
+
+def render_chart(fig: go.Figure) -> None:
+    """Render a Plotly chart with consistent Streamlit options."""
+    st.plotly_chart(fig, use_container_width=True, config=CHART_CONFIG)
+
+
+def section_divider(title: str | None = None) -> None:
+    """Render a light section divider."""
+    st.markdown('<div class="fi-section"></div>', unsafe_allow_html=True)
+    if title:
+        st.subheader(title)
+
+
+def insight_box(insights: list[str]) -> None:
+    """Render deterministic chart insights."""
+    visible = [insight for insight in insights if insight]
+    if not visible:
+        return
+    st.markdown(
+        '<div class="fi-insight">' + "<br>".join(f"• {insight}" for insight in visible) + "</div>",
+        unsafe_allow_html=True,
+    )
 
 
 def empty_state(message: str) -> None:
