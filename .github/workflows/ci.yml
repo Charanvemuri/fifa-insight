@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Lint
+        run: python -m ruff check .
+
+      - name: Formatting check
+        run: python -m ruff format --check .
+
+      - name: Verify or rebuild SQLite database
+        run: |
+          test -f database/fifa_world_cup.db || python scripts/load_sqlite.py
+
+      - name: Import app modules
+        run: |
+          python - <<'PY'
+          import app
+          import dashboard.data_access
+          import dashboard.pages.home
+          import dashboard.pages.match_intelligence
+          PY
+
+      - name: Run tests with coverage
+        run: python -m pytest --cov=dashboard --cov=src --cov-report=term-missing --cov-report=xml
