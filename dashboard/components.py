@@ -18,6 +18,26 @@ from dashboard.config import (
 )
 from dashboard.formatting import format_float, format_int, format_text
 
+__all__ = [
+    "app_footer",
+    "context_caption",
+    "dataframe_with_download",
+    "empty_state",
+    "footer_text",
+    "info_card_grid",
+    "inject_global_styles",
+    "insight_box",
+    "metric_definitions",
+    "metric_row",
+    "page_header",
+    "page_title",
+    "product_hero",
+    "render_chart",
+    "section_divider",
+    "team_rankings_display_frame",
+    "team_rankings_table",
+]
+
 
 def inject_global_styles() -> None:
     """Inject small app-level CSS refinements."""
