@@ -8,6 +8,7 @@ import streamlit as st
 
 from dashboard import data_access as data
 from dashboard.charts import (
+    COLOR_PALETTE,
     RESULT_COLORS,
     apply_chart_layout,
     horizontal_bar_chart,
@@ -120,7 +121,7 @@ def _stage_goals_chart(stage_goals: pd.DataFrame) -> go.Figure:
             y=chart_df["goals"],
             text=chart_df["goals"],
             textposition="outside",
-            marker_color="#2563EB",
+            marker_color=COLOR_PALETTE["goals"],
             hovertemplate="Stage: %{x}<br>Goals: %{y}<extra></extra>",
         )
     )
@@ -141,7 +142,7 @@ def _scoring_trend_chart(comparison: pd.DataFrame, selected_tournament_id: str) 
             y=chart_df["average_goals_per_match"],
             mode="lines+markers",
             name="Average goals per match",
-            line={"color": "#2563EB", "width": 2},
+            line={"color": COLOR_PALETTE["trend"], "width": 2},
             marker={"size": 7},
             customdata=chart_df[["tournament_name", "total_goals", "total_matches"]],
             hovertemplate=(
@@ -160,7 +161,7 @@ def _scoring_trend_chart(comparison: pd.DataFrame, selected_tournament_id: str) 
                 y=selected["average_goals_per_match"],
                 mode="markers",
                 name="Selected tournament",
-                marker={"size": 13, "color": "#B45309", "symbol": "diamond"},
+                marker={"size": 13, "color": COLOR_PALETTE["goals"], "symbol": "diamond"},
                 hovertemplate="%{x}<br>Selected: %{y:.2f}<extra></extra>",
             )
         )

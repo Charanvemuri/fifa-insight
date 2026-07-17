@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import streamlit as st
 
-from dashboard.components import inject_global_styles
+from dashboard.components import app_footer, inject_global_styles
 from dashboard.config import APP_NAME, APP_VERSION
 from dashboard.data_access import DashboardDataError
 from dashboard.pages import (
+    about_project,
     discipline_analytics,
     goal_timeline,
     home,
@@ -33,6 +34,9 @@ PAGE_GROUPS = {
         "🕒 Goal Timeline": goal_timeline.render,
         "🔍 Search Explorer": search_explorer.render,
     },
+    "Project": {
+        "ℹ️ About This Project": about_project.render,
+    },
 }
 
 PAGES = {label: render for pages in PAGE_GROUPS.values() for label, render in pages.items()}
@@ -51,7 +55,7 @@ def main() -> None:
 
     st.sidebar.caption("Navigation")
     for group, pages in PAGE_GROUPS.items():
-        st.sidebar.markdown(f"**{group}**")
+        st.sidebar.caption(group)
         for label in pages:
             button_type = "primary" if st.session_state.selected_page == label else "secondary"
             if st.sidebar.button(
@@ -64,6 +68,7 @@ def main() -> None:
         PAGES[page_name]()
     except DashboardDataError as exc:
         st.error(str(exc))
+    app_footer()
 
 
 if __name__ == "__main__":

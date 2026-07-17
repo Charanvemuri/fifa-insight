@@ -4,11 +4,13 @@
 
 GitHub repository name: `fifa-insight`
 
+GitHub repository: [https://github.com/Charanvemuri/fifa-insight](https://github.com/Charanvemuri/fifa-insight)
+
+Live application: [https://fifa-insight.streamlit.app](https://fifa-insight.streamlit.app)
+
 ## Dashboard Preview
 
 ![FIFA Insight dashboard preview](assets/dashboard_preview.png)
-
-Live application: `TODO: add Streamlit Community Cloud URL`
 
 Architecture preview:
 
@@ -18,7 +20,7 @@ Architecture preview:
 
 - End-to-end data workflow from raw source files to validated analytics tables.
 - Reproducible cleaning, feature engineering, and SQLite warehouse build scripts.
-- Streamlit dashboard with eight analytics pages.
+- Streamlit dashboard with nine portfolio-ready pages, including an About This Project page.
 - Cached, parameterized SQLite queries for dashboard data access.
 - Documented schema, data dictionary, feature definitions, database design, and deployment steps.
 - CI-ready tests, linting, formatting checks, and coverage reporting.
@@ -96,14 +98,15 @@ See [docs/database_schema.md](docs/database_schema.md) and [docs/database_querie
 
 ## Dashboard Pages
 
-- Home / Executive Overview
+- Executive Overview
 - Tournament Intelligence
 - Player Intelligence
 - Team Intelligence
 - Match Intelligence
 - Discipline Analytics
-- Goal Timeline Analytics
+- Goal Timeline
 - Search Explorer
+- About This Project
 
 See [docs/dashboard_complete.md](docs/dashboard_complete.md).
 
@@ -180,6 +183,8 @@ app.py
 
 The deployment should include `database/fifa_world_cup.db`, `requirements.txt`, `.streamlit/config.toml`, and the dashboard source files. See [docs/deployment.md](docs/deployment.md).
 
+Live demo: [https://fifa-insight.streamlit.app](https://fifa-insight.streamlit.app)
+
 ## Dataset Attribution And License
 
 This project uses the Fjelstul World Cup Database by Joshua C. Fjelstul.
@@ -191,7 +196,6 @@ The dataset license is separate from the project code license. Attribution and s
 
 ## Future Roadmap
 
-- Add deployment URL after Streamlit Community Cloud publication.
 - Add Match Explorer drill-through interactions.
 - Add richer stage-level discipline data if an approved source supports it.
 - Add venue/referee/attendance analysis if supported by a verified and licensed dataset.

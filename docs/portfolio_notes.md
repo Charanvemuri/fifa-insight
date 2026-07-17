@@ -12,6 +12,8 @@ FIFA Insight turns historical World Cup data into an interactive analytics produ
 - Keep business logic outside Streamlit pages in reusable modules.
 - Use parameterized SQL for all dashboard filters and search.
 - Exclude unsupported metrics rather than inventing them.
+- Use a shared component layer for product-style KPI cards, page headers, footer, and table formatting.
+- Use a semantic chart color palette so similar outcomes look consistent across pages.
 
 ## Challenges
 
@@ -38,8 +40,13 @@ FIFA Insight turns historical World Cup data into an interactive analytics produ
 
 - Add venue, referee, and attendance analysis if supported by a verified licensed source.
 - Add stage-level card analytics from event-level booking data.
-- Add public deployment and screenshots.
 - Add ML only after defining leakage-safe targets.
+
+## Portfolio Links
+
+- GitHub repository: [https://github.com/Charanvemuri/fifa-insight](https://github.com/Charanvemuri/fifa-insight)
+- Live demo: [https://fifa-insight.streamlit.app](https://fifa-insight.streamlit.app)
+- Dashboard preview: `assets/dashboard_preview.png`
 
 ## Interview Talking Points
 
@@ -48,3 +55,4 @@ FIFA Insight turns historical World Cup data into an interactive analytics produ
 - Discuss penalty shootout treatment and why shootout goals are excluded from match goals.
 - Highlight parameterized SQL and Streamlit caching.
 - Discuss how the project demonstrates data engineering, analytics engineering, testing, and product thinking.
+- Use the About This Project page to walk through architecture, validation strategy, tradeoffs, and known limitations.

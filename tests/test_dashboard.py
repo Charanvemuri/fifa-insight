@@ -2,8 +2,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pandas as pd
+
+import app
 from dashboard import data_access as data
+from dashboard.components import footer_text, team_rankings_display_frame
 from dashboard.formatting import format_float, format_int, format_percent, player_display_name
+from dashboard.pages.about_project import REQUIRED_SECTIONS
+from dashboard.pages.home import executive_overview_insights
 from dashboard.pages.player_intelligence import SUPPORTED_PLAYER_METRICS
 
 
@@ -13,6 +19,14 @@ def test_database_access_overall_kpis() -> None:
     assert not df.empty
     assert int(df.loc[0, "total_tournaments"]) == 30
     assert int(df.loc[0, "total_matches"]) == 1248
+    assert {
+        "total_tournaments",
+        "total_matches",
+        "total_goals",
+        "total_players",
+        "total_teams",
+        "average_goals_per_match",
+    }.issubset(df.columns)
 
 
 def test_empty_query_results() -> None:
@@ -53,6 +67,51 @@ def test_formatting_helpers() -> None:
     assert format_float(3.14159) == "3.14"
     assert format_percent(67.567) == "67.6%"
     assert player_display_name("not applicable", "Marta") == "Marta"
+
+
+def test_team_rankings_display_formatting_hides_team_id() -> None:
+    source = pd.DataFrame(
+        [
+            {
+                "team_id": "T-1",
+                "team_name": "Brazil",
+                "wins": 76,
+                "draws": 19,
+                "losses": 19,
+                "goals_for": 237,
+                "goals_against": 108,
+                "goal_difference": 129,
+                "points": 247,
+                "win_percentage": 66.67,
+            }
+        ]
+    )
+
+    display = team_rankings_display_frame(source)
+
+    assert "team_id" not in display.columns
+    assert list(display.columns) == [
+        "Team",
+        "Wins",
+        "Draws",
+        "Losses",
+        "Goals For",
+        "Goals Against",
+        "Goal Difference",
+        "Points",
+        "Win Percentage",
+    ]
+    assert display.loc[0, "Wins"] == "76"
+    assert display.loc[0, "Win Percentage"] == "66.67%"
+
+
+def test_footer_content() -> None:
+    text = footer_text()
+
+    assert "Fjelstul FIFA World Cup Database" in text
+    assert "Coverage: 1930–2022" in text
+    assert "CC BY-SA 4.0" in text
+    assert "Sai Charan Vemuri" in text
 
 
 def test_unsupported_metrics_not_in_player_metric_definitions() -> None:
@@ -144,16 +203,49 @@ def test_parameterized_query_shape_for_search() -> None:
 
 def test_new_page_imports() -> None:
     from dashboard.pages import (
+        about_project,
         discipline_analytics,
         goal_timeline,
         match_intelligence,
         search_explorer,
     )
 
+    assert callable(about_project.render)
     assert callable(match_intelligence.render)
     assert callable(discipline_analytics.render)
     assert callable(goal_timeline.render)
     assert callable(search_explorer.render)
+
+
+def test_about_page_required_sections_declared() -> None:
+    assert {
+        "Project Overview",
+        "Architecture",
+        "Data Pipeline",
+        "Technology Stack",
+        "Database Design",
+        "Engineering Decisions",
+        "Key Challenges",
+        "Validation and Quality",
+        "Known Limitations",
+        "Portfolio Links",
+    }.issubset(set(REQUIRED_SECTIONS))
+
+
+def test_navigation_includes_about_this_project() -> None:
+    assert "Project" in app.PAGE_GROUPS
+    assert "ℹ️ About This Project" in app.PAGE_GROUPS["Project"]
+
+
+def test_executive_insights_empty_data() -> None:
+    insights = executive_overview_insights(
+        pd.DataFrame(),
+        pd.DataFrame(),
+        total_goals=None,
+        average_goals_per_match=None,
+    )
+
+    assert insights == []
 
 
 def test_unsupported_metrics_absent_from_dashboard_source() -> None:

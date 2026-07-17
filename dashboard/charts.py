@@ -6,6 +6,8 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 
+from dashboard.config import COLOR_PALETTE
+
 CHART_HEIGHT = 390
 PLOT_TEMPLATE = "plotly_white"
 FONT_FAMILY = "Inter, Arial, sans-serif"
@@ -14,9 +16,9 @@ CHART_CONFIG = {
     "responsive": True,
 }
 RESULT_COLORS = {
-    "Wins": "#2E7D32",
-    "Draws": "#6B7280",
-    "Losses": "#B45309",
+    "Wins": COLOR_PALETTE["positive"],
+    "Draws": COLOR_PALETTE["neutral"],
+    "Losses": COLOR_PALETTE["negative"],
 }
 
 
@@ -27,7 +29,7 @@ def apply_chart_layout(fig: go.Figure, title: str, height: int = CHART_HEIGHT) -
         title={"text": title, "font": {"size": 16}},
         font={"family": FONT_FAMILY, "size": 12},
         height=height,
-        margin={"l": 20, "r": 24, "t": 58, "b": 44},
+        margin={"l": 28, "r": 32, "t": 62, "b": 48},
         legend_title_text="",
         hoverlabel={"font_size": 12},
     )
@@ -56,6 +58,8 @@ def bar_chart(
         return empty_figure(title)
     plot_df = df.sort_values(y, ascending=False)
     fig = px.bar(plot_df, x=x, y=y, color=color, labels=labels, hover_data=plot_df.columns)
+    if color is None:
+        fig.update_traces(marker_color=COLOR_PALETTE["comparison"])
     fig.update_layout(showlegend=color is not None, xaxis_tickangle=-35)
     fig.update_traces(hovertemplate="%{x}<br>%{y}<extra></extra>")
     return apply_chart_layout(fig, title)
@@ -74,6 +78,8 @@ def line_chart(
         return empty_figure(title)
     plot_df = df.sort_values(x)
     fig = px.line(plot_df, x=x, y=y, color=color, markers=True, labels=labels)
+    if color is None:
+        fig.update_traces(line_color=COLOR_PALETTE["trend"], marker_color=COLOR_PALETTE["trend"])
     fig.update_traces(hovertemplate="%{x}<br>%{y}<extra></extra>")
     return apply_chart_layout(fig, title)
 
@@ -128,6 +134,7 @@ def histogram_chart(
         return empty_figure(title)
     plot_df = df.sort_values(x)
     fig = px.bar(plot_df, x=x, y=y, labels=labels)
+    fig.update_traces(marker_color=COLOR_PALETTE["goals"])
     return apply_chart_layout(fig, title)
 
 
@@ -177,6 +184,7 @@ def horizontal_bar_chart(
         custom_data=custom_data,
         text=text,
     )
+    fig.update_traces(marker_color=COLOR_PALETTE["primary"])
     if hover_data and "team_name" in hover_data:
         hovertemplate = (
             f"%{{y}}<br>Team: %{{customdata[0]}}<br>{labels.get(x, x)}: %{{x}}<extra></extra>"
